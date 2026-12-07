@@ -1,0 +1,87 @@
+---
+title: "Carbon Credit Permanence: What Buffer Pools Really Cover"
+publishedAt: 2026-12-10
+summary: >-
+  Carbon credit permanence is a decades-long promise, not a property of
+  carbon. How buffer pools work, where they fall short, and what MRV software
+  owes.
+tags:
+  - agritech
+  - climate
+  - dayrlism
+coverImage: /images/blog/carbon-credit-permanence-buffer-pools/coverImage.png
+video:
+  src: /videos/blog/carbon-credit-permanence-buffer-pools/video.mp4
+  poster: /videos/blog/carbon-credit-permanence-buffer-pools/poster.jpg
+  duration: 30
+draft: false
+---
+A carbon credit is sold once. The carbon behind it has to stay put for decades — long after everyone in the deal has changed jobs.
+
+It's flood season in Malaysia again. On 4 December, the New Straits Times was [counting evacuees in Selangor and Perak](https://www.nst.com.my/amp/news/regional/2026/12/1592448/flood-evacuee-numbers-drop-selangor-perak). So it's a fair week for an awkward question: what happens to a carbon credit when the field behind it floods, or the farmer goes back to ploughing?
+
+The market's answer is called carbon credit permanence, and the tool behind it is the buffer pool. Most explainers stop at "it works like insurance." It doesn't, quite — and the gap matters if you build the software underneath.
+
+## How carbon credit permanence works today
+
+**A reversal is carbon going back.** If stored carbon is released after a credit has been issued, that's a reversal. Verra, the largest voluntary registry, [splits reversals in two](https://verra.org/documents/vcs-program-definitions-v5-0): avoidable ones, where the project had influence or control — poor management, say — and unavoidable ones. A flood sits on the unavoidable side of that line. A plough sits on the other.
+
+**The buffer pool is a shared reserve.** Under Verra's rules, a land-based project scores its own internal, external, and natural risks, and [that rating sets how many credits it must put into a pooled buffer account](https://verra.org/verras-approach-to-durability/). Those credits can't be sold. When a reversal happens anywhere in the system, credits are cancelled from the pool to match its size. A [Trellis buyer's guide](https://trellis.net/article/buyers-guide-managing-carbon-credit-reversal-risk/) puts Verra's pool at over 70 million tonnes, built from contributions of roughly 10% to 20% of issued credits.
+
+**The promise has a term.** "Permanent" in practice means decades. The Integrity Council for the Voluntary Carbon Market [works to a 40-year horizon](https://icvcm.org/wp-content/uploads/2025/05/CIWP-Permanence-Report.pdf) for monitoring. The Climate Action Reserve's revised approach, [described by Morgan Lewis in August](https://www.morganlewis.com/pubs/2026/08/evolving-permanence-approach-to-mitigate-carbon-offset-reversal-risk-reuters), sets a standardised 40-year commitment period. The UN's Article 6.4 [standard on reversals](https://unfccc.int/sites/default/files/resource/A6.4-STAN-METH-007_v.01.0.pdf), in force since October 2025, defines a post-crediting monitoring period: the project keeps watching its carbon after it has stopped earning credits.
+
+**For soil, the promise is about behaviour.** A [2020 review in Frontiers in Environmental Science](https://doi.org/10.3389/fenvs.2020.514701) makes a point that deserves more attention: in soil, permanence usually refers to how long the *practice* is carried on, not to the carbon itself. Stop the practice and the gain can unwind. How fast is contested — [Cornell's guidance for working lands](https://blogs.cornell.edu/workinglands/learn/ghg-101/permanance-and-managing-risk) warns that a few years of tillage can undo it, while Indigo, which sells soil carbon credits, [argues the loss from occasional tillage is small](https://www.indigoag.com/blog/soil-science-or-fiction-3-soil-carbon-reversals-are-inevitable-and-instant). I won't pick a number.
+
+So the reversal to worry about on a farm probably isn't the dramatic one. It's the quiet one: a new tenant, a bad season, a plough.
+
+## The insight: a buffer pool has a duration problem
+
+Here's what I don't see on the first page of results. The interesting weakness of a buffer pool isn't its size. It's that everything backing the promise is shorter-lived than the promise.
+
+**The reserve pays in kind.** A buffer pool is made of credits from the same kinds of projects it protects. That works when failures are independent. When they share a cause — a drought, a fire season — the claims and the reserve move together. Engineers know this pattern: redundancy that shares a failure domain isn't redundancy.
+
+The best evidence is from California's forest offset programme. A [2022 study in Frontiers in Forests and Global Change](https://www.frontiersin.org/articles/10.3389/ffgc.2022.930426) found wildfires had depleted nearly one-fifth of that programme's buffer pool in less than a decade — at least 95% of what had been set aside for fire across 100 years. A risk number set once ages badly. Verra seems to agree: its [2023 revision of the risk tool](https://verra.org/documents/afolu-non-permanence-risk-tool-v4-2) added projected climate impacts and sea-level rise.
+
+**The terms don't line up.** The promise runs for around 40 years. Insurance for carbon credits, according to the same Trellis guide, typically runs one to five. Verra's own alternative — a [pilot launched alongside version 5 of its standard](https://verra.org/verra-to-pilot-innovative-approaches-to-addressing-durability/) that lets projects use insurance or a fund instead of the pool, and which has since [approved its first policies](https://verra.org/verra-approves-insurance-policies-for-use-under-durability-pilot/) — is a three-year test. Under Verra's existing approach, a project's buffer credits are cancelled when its crediting period ends; Verra has [consulted on monitoring past that point](https://verra.org/documents/ltrms-public-consultation) with remote sensing.
+
+Put those together. **Permanence isn't a property of the carbon. It's a long-running obligation — with an owner, a term, and a monitoring duty — handed from contract to contract, company to company, and system to system, each of which expires first.**
+
+Fire and flood get the attention. As an engineer, the failure I'd worry about is the hand-off.
+
+One line in the Integrity Council's permanence review makes this concrete. Its framework treats *stopping* monitoring and verification as an avoidable reversal. If the data stops, the tonnes are presumed gone.
+
+Silence is a reversal.
+
+## What this means for MRV software
+
+At HiTerra we build [software for agricultural carbon projects](https://hiterra.co), so I read that as a design brief. A credit isn't a row you write at issuance. It's a process that runs for decades. Five principles follow.
+
+**Model the obligation, not just the issuance.** Every issued tonne should carry its term, who is liable for it, what monitoring is due and when, and what stands behind it — pool, policy, or fund. If the schema ends at "issued," the system knows nothing about the next 40 years.
+
+**A reversal is an event, never an edit.** Under Verra's pilot, affected credits are [marked as reversed on the registry](https://verra.org/documents/vcs-program-durability-pilot-overview-and-application-process/) until the reversal is remedied. That's a state machine. Don't decrement a balance; append the loss, the estimate, and the remedy, each with its evidence. It's the same reasoning I used for [sync conflicts in field data](/blog/offline-first-sync-conflict-resolution): the uncomfortable fact is the valuable one.
+
+**Monitor the practice, not only the carbon.** Soil is remeasured years apart, and I've written about [how noisy that measurement is](/blog/why-soil-carbon-is-hard-to-measure). Whether a field was tilled this season is a much cheaper question to ask, and it can be asked every season. If soil permanence is really about the practice continuing, the practice record is the early warning.
+
+**Treat silence as a signal.** A plot with no data for a season isn't "no change." Build the dead-man's switch: overdue monitoring raises an alert, and a named person has to close it.
+
+**Design the hand-off.** Forty years will outlast your framework, your cloud contract, and quite possibly your company. Keep the records in open formats, version the method alongside the data, and make sure a plot can be found again without your app.
+
+## Where this breaks
+
+Four honest limits.
+
+**Forty years isn't forever.** When the Article 6.4 rules were agreed, [S&P Global reported](https://www.spglobal.com/commodity-insights/en/news-research/latest-news/energy-transition/101625-easing-of-article-64-permanence-rules-sparks-mixed-reactions) that critics wanted permanence to match the emissions being offset, and that the rules stop short of indefinite monitoring. Better software doesn't settle that argument.
+
+**One study isn't the market.** The California analysis covers one programme, one ecosystem, and mostly one risk. I haven't found an equivalent published analysis of the large voluntary pools, or of soil carbon projects. I don't know whether those pools are too small, too large, or about right — and I'd distrust anyone who says they do.
+
+**Smallholders.** A multi-decade commitment assumes someone holds the land, and the decision, for decades. I haven't found good evidence on how these commitments hold up across small plots and changing tenancies. It's an open question, and the one closest to my own work.
+
+**The rules are moving.** Verra's pilot is a test, to be assessed when it ends. The Article 6.4 risk tool and buffer accounting were still described as the next phase. Anything here could change.
+
+## The takeaway
+
+Carbon credit permanence is a promise with a term, not a fact about carbon. A buffer pool spreads the cost of breaking that promise. It doesn't keep it. Keeping it is monitoring — for decades, across every hand-off.
+
+One specific next step: pick a single issued credit, in a system you run or a portfolio you've bought, and answer four questions from the data alone. Until what date must someone watch it? Who? What happens on the day they stop? What replaces it if it's lost? If any answer lives in a PDF or in someone's head, model that before you build anything else.
+
+If you'd like more posts like this in your inbox, the newsletter is just below.
