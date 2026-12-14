@@ -1,0 +1,111 @@
+---
+title: "Polygon Area in PostGIS: The Error the Tutorials Skip"
+publishedAt: 2026-12-17
+summary: >-
+  Polygon area in PostGIS goes wrong three ways: units, projection, and GPS
+  noise. Near the equator, the one every tutorial warns about is the smallest.
+tags:
+  - engineering
+  - architecture
+  - agritech
+coverImage: /images/blog/postgis-polygon-area-hectares/coverImage.png
+video:
+  src: /videos/blog/postgis-polygon-area-hectares/video.mp4
+  poster: /videos/blog/postgis-polygon-area-hectares/poster.jpg
+  duration: 30
+draft: false
+---
+Ask PostGIS for the area of a four-hectare field and it can answer 0.0000033. That's the bug every tutorial warns you about. It's also the least dangerous way to get polygon area wrong — because it's the only one you'll notice.
+
+This matters more than it used to. The EU's deforestation regulation is currently scheduled to apply to large operators from [30 December 2026](https://trade.ec.europa.eu/access-to-markets/en/news/delay-until-december-2026-and-other-developments-implementation-eudr-regulation), and to micro and small enterprises from 30 June 2027. It asks for the location of every plot a commodity came from, with coordinates to [at least six decimal digits](https://efi.int/sites/default/files/files/flegtredd/Sustainable-cocoa-programme/Factsheets/Geolocation_FactSheet-2026.pdf). A plot of four hectares or less can be a single point. Above four hectares — cattle aside — it has to be a polygon.
+
+So a number your database computes now decides what a supplier has to submit. Here are the three ways that number goes wrong, in the order you'll meet them, and the one I'd worry about.
+
+## Why ST_Area returns nonsense
+
+Field boundaries usually arrive as WGS 84 longitude and latitude, the coordinate system GPS and [GeoJSON](https://datatracker.ietf.org/doc/rfc7946/) both use. Store them as a PostGIS `geometry` with SRID 4326 and call `ST_Area`, and you get a flat, Cartesian area [in the units of the SRID](https://postgis.net/docs/ST_Area.html). The units are degrees. The answer is in square degrees, which isn't a real unit of anything.
+
+```sql
+-- square degrees: not a real unit
+SELECT ST_Area(geom) FROM plots;                              -- 0.0000033
+
+-- Web Mercator: square metres, inflated
+SELECT ST_Area(ST_Transform(geom, 3857)) / 10000 FROM plots;  -- 4.01
+
+-- spheroid: square metres on WGS 84
+SELECT ST_Area(geom::geography) / 10000 FROM plots;           -- 4.00
+```
+
+Nobody ships the first query for long. The number is too obviously broken.
+
+## The fix you'll reach for first is quietly wrong
+
+The second query is the popular fix: transform to Web Mercator, the projection behind most web maps, because its units are metres. The result looks like hectares. It's wrong in a way that depends on where you are.
+
+Web Mercator stretches distances by 1/cos(latitude), so it inflates areas by the square of that. The maths is short enough to check yourself:
+
+- At 52°N, the latitude of much of northern Europe, areas come out about 2.6 times too large.
+- At 6°N, the north of Peninsular Malaysia, about 1.1% too large.
+- At 3.1°N, around Kuala Lumpur, about 0.3% too large.
+
+That's why so many guides, written at high latitudes, treat projection as the headline problem. There, it is.
+
+The right call is the third query. Cast to `geography` and PostGIS measures on the WGS 84 spheroid and [returns square metres](https://postgis.net/docs/ST_Area.html). No projection to choose. It's slower than planar maths, and for a table of field boundaries I'd take that trade every time.
+
+## The insight: near the equator, projection is your smallest error
+
+Here's what I don't see on the first page of results. In Malaysia, the projection error is real but small. The larger error is in the vertices themselves, and no SQL function removes it.
+
+The US government's GPS site says phones are typically accurate to within [a 4.9 m radius under open sky](https://archive.gps.gov/systems/gps/performance/accuracy/), and worse near buildings, bridges, and trees. A field boundary is a ring of those fixes. I wanted to know what that does to an area, so I simulated it.
+
+```python
+import numpy as np
+rng = np.random.default_rng(7)
+
+def area(p):  # shoelace formula, square metres
+    x, y = p[..., 0], p[..., 1]
+    return 0.5 * np.abs((x * np.roll(y, -1, -1) - np.roll(x, -1, -1) * y).sum(-1))
+
+side = 200.0  # a square 4 ha plot, corners only
+ring = np.array([(0, 0), (side, 0), (side, side), (0, side)])
+noisy = ring + rng.normal(0, 2.0, (200_000, 4, 2))  # 2 m per axis
+print(area(noisy).std() / 1e4)  # ~0.057 ha
+```
+
+The assumptions are mine: I read 4.9 m as a 95% radius, which is about 2 m of error per axis, and I treat every fix as independent. With those:
+
+- A square 4 ha plot captured at its four corners measures 4 ha, give or take about 0.057 ha. That's 1.4% — nearly five times the Web Mercator error at Kuala Lumpur.
+- Walk the same boundary and drop a vertex every 20 m, and the spread falls to about 0.025 ha, or 0.6%.
+- A plot that is truly 4.1 ha, captured at four corners, measures 4 ha or less about one time in 25.
+
+**The two errors behave differently.** Projection error is a bias: it pushes every plot the same way, by an amount you can calculate. GPS error is noise: it pushes each plot a different way, by an amount you can only estimate. You can fix the first in one line. You have to carry the second.
+
+**A threshold turns a small error into a different answer.** A 1% error in a hectare figure rarely matters. But a rule that says "above four hectares, submit a polygon" converts that 1% into a yes or a no. The EU's own submission format makes the line visible: leave the area off a point, and the system [assumes four hectares](https://eudr.webcloud.ec.europa.eu/tracesnt/help/eudr-documentation/operator/geojson-description.html).
+
+I made a similar argument about [soil carbon](/blog/why-soil-carbon-is-hard-to-measure): the honest output of a measurement is a number and its uncertainty. Area is no different.
+
+## How I'd store field boundaries
+
+At HiTerra we build [farm and carbon data software for agriculture](https://hiterra.co), so plot boundaries are close to home. This is design reasoning, not a tour of our schema.
+
+**Keep the raw fixes, not just the polygon.** Each vertex is a claim made by a device at a time. Android reports an accuracy radius with every fix, defined at the [68th percentile](https://developer.android.com/reference/android/location/Location). Store it. A polygon with no accuracy data can't tell you how far to trust its area. This is the same rule as [recording sync conflicts instead of resolving them](/blog/offline-first-sync-conflict-resolution): don't throw away the evidence.
+
+**Treat area as derived, never typed in.** Compute it from the geometry with `geography`, and record which method and version produced it. If the method changes, you recompute and can say why the number moved.
+
+**Validate the ring before you measure it.** A boundary walked in a hurry can cross itself. PostGIS will tell you with `ST_IsValid` and explain with `ST_IsValidReason`; the [PostGIS workshop on validity](https://postgis.net/workshops/postgis-intro/validity.html) is the best short read on it. I'd flag an invalid ring for a person to look at before reaching for an automatic repair, because a repair changes what was claimed.
+
+**Put a band around every threshold.** If a plot's area is within its own uncertainty of a line that changes what you must do, don't let a float comparison decide. Flag it, and take the stricter path — here, capture the polygon. A polygon for a 3.95 ha plot costs a walk. A missing one for a 4.05 ha plot costs more.
+
+## Where this breaks
+
+**My simulation is a sketch.** Real GPS errors are correlated from one fix to the next. That tends to shift a whole boundary sideways, which changes area less than independent noise does. Under canopy, the errors are larger than the open-sky figure. Either could move the numbers. The ordering — noise above projection, this close to the equator — is the part I'd stand behind.
+
+**You may not need any of this.** If area is only a label on a map, Web Mercator's 0.3% won't hurt anyone. If your boundaries come from a licensed survey or a land title, trust those over a phone. This is for systems where a phone-drawn polygon feeds a decision.
+
+**Six decimal digits is not six digits of truth.** The sixth decimal of a degree is about 11 cm. A phone fix is metres wide. The format's precision says nothing about the measurement's accuracy, and it's worth keeping the two apart in your schema as well as your head.
+
+## The takeaway
+
+Near the equator, the area error you can fix with a cast is smaller than the one you can't. Fix the first, store the second, and never let a threshold be decided by a number that doesn't know how uncertain it is.
+
+One specific next step: run one query against your plots table. Compute area with `geography`, then list every plot within 2% of a threshold your business cares about. Those are the rows where your current answer is a coin flip — and the ones worth walking again.
