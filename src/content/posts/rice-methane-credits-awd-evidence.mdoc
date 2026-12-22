@@ -1,0 +1,88 @@
+---
+title: "Rice Methane Credits: A Tonne Made of Dry Days"
+publishedAt: 2026-12-24
+summary: >-
+  Rice methane credits failed on bookkeeping, not chemistry. Why an AWD credit
+  is a claim about water that wasn't there, and what MRV software has to keep.
+tags:
+  - agritech
+  - climate
+  - dayrlism
+coverImage: /images/blog/rice-methane-credits-awd-evidence/coverImage.png
+video:
+  src: /videos/blog/rice-methane-credits-awd-evidence/video.mp4
+  poster: /videos/blog/rice-methane-credits-awd-evidence/poster.jpg
+  duration: 30
+draft: false
+---
+A rice methane credit pays a farmer for something that didn't happen: water that wasn't standing in a field on a particular day. Try proving that two years later.
+
+The market has already found out how hard that is. In August 2024, Verra [rejected 37 rice projects in China](https://verra.org/verra-rejects-china-rice-cultivation-projects-sanctions-auditing-firms-and-project-proponents/) after a quality review. RMI's explainer on the sector says [99.9% of rice credits issued](https://rmi.org/resources/technical-explainer-carbon-credits-for-improved-rice-cultivation/) were invalidated in 2024. Verra has since [approved the first credits under its replacement methodology](https://verra.org/verra-approves-first-credits-under-rice-methodology/) — an Indian project reporting more than 210,000 tonnes of CO2e avoided.
+
+So rice methane credits are back. The question worth asking, if you build the software underneath, is what actually broke the first time.
+
+## How rice methane credits are supposed to work
+
+**Flooded soil makes methane.** A paddy held under water has no oxygen in the soil, and the microbes that thrive there produce methane. Let the field dry out now and then, and they produce less.
+
+**The practice is called alternate wetting and drying.** AWD means you stop topping the field up, let the water drop below the soil surface, then re-flood. Farmers watch the level in a perforated tube sunk into the soil. A [research brief on the practice](https://www.gov.uk/dfid-research-outputs/alternate-wetting-and-drying-in-irrigated-rice) puts the methane cut at 48%, the figure used in IPCC inventory guidance, alongside water savings of up to 30%.
+
+**The credit is the difference.** A project estimates what a field would have emitted under its old water regime, estimates what it emitted under AWD, and sells the gap. The draft of Verra's methodology that went out for consultation defined AWD by a threshold: the water level has to reach [15 cm below the soil surface](https://verra.org/documents/vm00xx-improved-management-in-paddy-rice-production-systems_pc_06jun2024) in the drainage period. I haven't read the final text, so treat the exact wording as the draft's.
+
+That's the whole mechanism. On paper, it looks simple.
+
+## What actually broke
+
+Verra's notice lists what its review found in those 37 projects: additionality that wasn't demonstrated, projects wrongly designated as small scale, project areas that were overstated, and weak evidence for the baseline. In 25 of them, more credits had been issued than should have been. By January 2025, Verra said [4,080,000 of those credits were still waiting to be compensated](https://verra.org/update-on-compensation-for-vcu-from-rejected-rice-cultivation-projects-january-2025/).
+
+Read that list again. Not one item is about methane.
+
+Nobody got the soil chemistry wrong. The findings are about how many hectares there were, what the farmers did before, and whether they'd have changed anyway. Those are bookkeeping questions.
+
+## The insight: the unit isn't a tonne, it's a field-day
+
+Here's what I don't see on the first page of results. Every explainer treats AWD as a methane technology. As an engineer, I think it's better understood as a logging problem with three awkward properties.
+
+**The evidence is an absence.** A tree is there next year. A dry paddy is not — it has been re-flooded, harvested, and planted again. The only thing that survives the season is the record. If the record is weak, there is nothing left to audit.
+
+**The claim is fine-grained.** A tonne of avoided methane is really a stack of small statements: in this field, on this day, the water was below this line. I'll call each one a field-day. The arithmetic is mine and purely illustrative: a crop that stands for 110 days, across 1,000 fields, is 110,000 field-days in one season. No auditor visits those. They sample, and they trust the log for the rest.
+
+**Half the claim is about the past.** The baseline says the field used to be kept flooded. That has to be shown for a time when nobody had a reason to write anything down. It's no accident that "weak baseline evidence" is on Verra's list.
+
+Put those together. **A rice methane credit is a time series of water levels, multiplied by an area, compared with a history. The methane is derived. The evidence is the product.**
+
+That changes where I'd expect the next failure. It won't be an emission factor. It'll be a field whose boundary was drawn generously, or a season where the readings were filled in afterwards.
+
+## What this means for MRV software
+
+At HiTerra we build [software for agricultural carbon projects](https://hiterra.co), and I've argued before that [MRV is an engineering problem](/blog/mrv-explained-for-engineers). Rice makes the argument sharper than most. Five things follow.
+
+**Store observations, not conclusions.** "AWD practised: yes" is a conclusion. "Water at 12 cm below surface, this tube, this time, this device" is an observation. Keep the second and derive the first, so the rule can change without the evidence changing.
+
+**Record the wet days too.** A log that only contains dry readings looks the same as a log that was written to pass. The days the field was flooded, or the reading was missed, are what make the dry days believable.
+
+**Keep the baseline as evidence with a source.** Who said this field was continuously flooded, when did they say it, and what backs it — an irrigation schedule, a pump record, an interview? A baseline with no provenance is an assumption, and it should be stored as one.
+
+**Make area a measurement.** Overstated area was one of the four findings. I wrote last week about [how a field's area carries its own uncertainty](/blog/postgis-polygon-area-hectares); a credit multiplies by that number, so the error multiplies too.
+
+**Never backfill silently.** Readings will be missed — phones die, tubes get knocked over. A gap recorded as a gap costs a few field-days. A gap filled in later with a plausible number puts every other reading in doubt. It's the reasoning I used for [sync conflicts](/blog/offline-first-sync-conflict-resolution): keep the uncomfortable fact.
+
+## Where this breaks
+
+Four honest limits.
+
+**The cut varies a lot.** The 48% is a default. A CGIAR review found reductions in station experiments in Asia [ranging from 14% to 80%](https://cgspace.cgiar.org/rest/bitstreams/34363/retrieve), and 20% to 70% in on-farm trials. A good log tells you what the water did. It doesn't tell you what the microbes did.
+
+**Methane isn't the only gas.** Drying a field can raise nitrous oxide. A three-year study at four sites in Southeast Asia found that at one of them, the methane saved by AWD was [offset by the extra nitrous oxide](https://informahealthcare.com/doi/abs/10.1080/00380768.2017.1409602). Software that only tracks water levels will miss that entirely.
+
+**A farmer has to control the water.** AWD assumes you can drain and re-flood when you choose. Where irrigation is shared, or the rain decides, the practice may not be available at all. That's my reasoning, not a finding — I haven't found good evidence on how often it rules a field out.
+
+**Logging doesn't prove additionality.** Whether the farmer would have dried the field anyway is a question about intent and economics. Better records make the answer easier to check. They don't supply it.
+
+And one about scope: I've read the registry's notices and the reviews above, not the full methodology or the project files. If you're designing against the rules, read the rules.
+
+## The takeaway
+
+Rice methane credits didn't fail on chemistry. They failed on the record of where, how much, and what came before. If the record is the product, then the software that keeps it isn't a reporting layer on top of the project — it is most of the project.
+
+One specific next step: take one field and one season, and write down every statement the credit depends on. Then mark which ones you could still prove in two years. The unmarked ones are your backlog.
