@@ -1,6 +1,7 @@
 import { Bricolage_Grotesque, Space_Mono } from "next/font/google";
 import LandingView from "./LandingView";
 import { getProfile, toLandingProfile } from "@/lib/content";
+import { socialProfiles } from "@/lib/social";
 import { JsonLd } from "./JsonLd";
 import "./home.css";
 
@@ -41,7 +42,7 @@ export default async function Home() {
           .filter(Boolean),
         // sameAs is for other profiles representing the same person, so the
         // site's own URL is excluded.
-        sameAs: [profile.contact.linkedin].filter(Boolean),
+        sameAs: socialProfiles(profile.social).map((s) => s.url),
         homeLocation: { "@type": "Place", name: profile.contact.location },
       },
       {

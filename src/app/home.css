@@ -56,6 +56,19 @@
 }
 .dl-link-u:hover::after { right: 0; }
 
+.dl-social {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  transition: color 0.25s, border-color 0.25s;
+}
+.dl-social:hover { color: var(--accent); border-color: var(--accent); }
+
 .dl-seal-img { animation: dlh-spin 26s linear infinite; display: block; }
 .dl-aurora-a { animation: dlh-aurora 26s linear infinite; }
 .dl-aurora-b { animation: dlh-aurora2 22s ease-in-out infinite; }

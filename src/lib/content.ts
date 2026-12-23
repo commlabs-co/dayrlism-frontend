@@ -9,6 +9,7 @@ import keystaticConfig from "../../keystatic.config";
 import { profile as staticProfile } from "@/content/profile";
 import type { LandingProfile, Profile, ResumeProfile } from "@/content/types";
 import { readingMinutes, extractHeadings } from "./markdoc-utils";
+import { socialProfiles } from "./social";
 
 export const reader = createReader(process.cwd(), keystaticConfig);
 
@@ -40,6 +41,7 @@ export function toLandingProfile(p: Profile): LandingProfile {
     certificates: p.certificates,
     languages: p.languages,
     contact: { email: p.contact.email, phone: p.contact.phone, linkedin: p.contact.linkedin },
+    social: socialProfiles(p.social),
     projectCount: p.projects.length,
   };
 }

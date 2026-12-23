@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import type { LandingProfile } from "@/content/types";
+import type { IconType } from "react-icons";
+import { FaFacebookF, FaGithub, FaInstagram, FaLinkedinIn, FaThreads, FaXTwitter } from "react-icons/fa6";
+import type { LandingProfile, SocialProfile } from "@/content/types";
 import { trackContactSubmit } from "@/lib/analytics";
 import { getExperience } from "@/lib/tools";
 import menPhoto from "../../public/assets/img/hero/men.png";
@@ -32,6 +34,14 @@ const LIGHT: Record<string, string> = {
   "--brand": "#0F4C5C",
 };
 
+const SOCIAL_ICONS: Record<SocialProfile["network"], IconType> = {
+  LinkedIn: FaLinkedinIn,
+  GitHub: FaGithub,
+  Instagram: FaInstagram,
+  Threads: FaThreads,
+  X: FaXTwitter,
+  Facebook: FaFacebookF,
+};
 
 // ---- curated presentation content (the design's editorial voice) ----
 const skillGroups = [
@@ -818,6 +828,16 @@ export default function LandingView({
                 <a className="dl-link-u" href={`tel:${c.phone}`} style={{ fontSize: 18, color: "var(--muted)" }}>
                   {c.phone}
                 </a>
+              </div>
+              <div data-reveal style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 26 }}>
+                {profile.social.map(({ network, url }) => {
+                  const Icon = SOCIAL_ICONS[network];
+                  return (
+                    <a key={network} className="dl-social" href={url} target="_blank" rel="noreferrer" aria-label={`${profile.name} on ${network}`}>
+                      <Icon aria-hidden size={18} />
+                    </a>
+                  );
+                })}
               </div>
             </div>
 

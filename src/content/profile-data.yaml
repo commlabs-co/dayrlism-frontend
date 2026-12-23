@@ -261,8 +261,12 @@ social:
     url: https://www.facebook.com/dayrl10
   - icon: fa fa-instagram
     url: https://www.instagram.com/dayrlism10
-  - icon: fa fa-twitter
-    url: https://twitter.com/dayrl10
+  - icon: fa fa-threads
+    url: https://www.threads.com/@dayrlism10
+  - icon: fa fa-x-twitter
+    url: https://x.com/dayrl10
+  - icon: fa fa-github
+    url: https://github.com/dayrlism10
   - icon: fa fa-linkedin
     url: https://www.linkedin.com/in/dayrl10
   - icon: fa fa-whatsapp
