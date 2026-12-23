@@ -63,6 +63,12 @@ export interface SocialLink {
   url: string;
 }
 
+/** A social link the site shows: a public profile on a network it has an icon for. */
+export interface SocialProfile {
+  network: "LinkedIn" | "GitHub" | "Instagram" | "Threads" | "X" | "Facebook";
+  url: string;
+}
+
 export interface CryptoAddress {
   icon: string;
   label: string;
@@ -119,6 +125,7 @@ export type LandingProfile = Pick<
   | "languages"
 > & {
   contact: Pick<ContactInfo, "email" | "phone" | "linkedin">;
+  social: SocialProfile[];
   projectCount: number;
 };
 
