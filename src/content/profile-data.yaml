@@ -10,7 +10,6 @@ summary: >-
   blockchain, and big data.
 metaDescription: >-
   Fullstack developer: web and mobile products with NestJS, React and cloud. Founder at Corplabs and HiTerra, working on carbon MRV.
-birthDate: 01/13/1994
 careerStartYear: 2014
 nationality: Malaysian
 availability: Available
@@ -238,13 +237,11 @@ projects:
     url: https://dayrlism.info
     period: 01/2014 – Present
   - name: Ashwatta Nepal
-    url: https://nepal.im90s.org
     period: 08/2019 – Present
   - name: The Auction Guys
     url: https://www.theauctionguys.com.my
     period: 04/2019 – Present
   - name: BabySteps
-    url: https://pungandco.im90s.org
     period: 12/2019 – Present
   - name: Asia Gemological Laboratory
     url: https://www.asiagemlab.com
@@ -255,13 +252,10 @@ projects:
 references:
   - name: Rex Choo
     role: Senior Backend Developer
-    contact: '+60122377765'
   - name: James Wong
     role: Senior Frontend Developer
-    contact: '+60129719418'
   - name: Alex John Suarez
     role: Technical Lead
-    contact: +65905108916 · alexjohnsuarez@gmail.com
 social:
   - icon: fa fa-facebook
     url: https://www.facebook.com/dayrl10

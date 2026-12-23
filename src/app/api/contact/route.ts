@@ -50,13 +50,22 @@ export async function POST(req: Request) {
   let name = "";
   let email = "";
   let message = "";
+  let trap = "";
   try {
     const body = await req.json();
     name = String(body?.name ?? "").trim();
     email = String(body?.email ?? "").trim().toLowerCase();
     message = String(body?.message ?? "").trim();
+    trap = String(body?.trap ?? "").trim();
   } catch {
     return Response.json({ ok: false, error: "Invalid request." }, { status: 400 });
+  }
+
+  // Honeypot: people never see this field. Answer as if it worked so the bot
+  // has nothing to adapt to, but write nothing.
+  if (trap) {
+    console.info("Contact form: dropped a submission that filled the honeypot.");
+    return Response.json({ ok: true });
   }
 
   if (!name || name.length > MAX_NAME) {

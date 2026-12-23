@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import type { Profile } from "@/content/types";
+import type { ResumeProfile } from "@/content/types";
 import menPhoto from "../../../public/assets/img/hero/men.png";
 
 const DARK: Record<string, string> = {
@@ -96,7 +96,7 @@ export default function ResumeView({
   profile,
 }: {
   fontClass: string;
-  profile: Profile;
+  profile: ResumeProfile;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [theme, setTheme] = useState<"dark" | "light">("dark");
@@ -587,26 +587,33 @@ export default function ResumeView({
                   overflow: "hidden",
                 }}
               >
-                {profile.projects.map((p) => (
-                  <a key={p.name} className="dl-proj" data-reveal href={p.url} target="_blank" rel="noreferrer" style={{ padding: "18px 20px" }}>
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
-                      <span style={{ fontWeight: 600, fontSize: 15 }}>{p.name}</span>
-                      <span className="dl-mono" style={{ color: "var(--accent)" }}>
-                        ↗
-                      </span>
-                    </div>
-                    {p.url && (
-                      <div className="dl-proj-meta dl-mono" style={{ fontSize: 11, color: "var(--muted)", marginTop: 6, wordBreak: "break-all" }}>
-                        {host(p.url)}
+                {profile.projects.map((p) => {
+                  // Projects whose site is gone stay listed, just without a link.
+                  const Card = p.url ? "a" : "div";
+                  const link = p.url ? { href: p.url, target: "_blank", rel: "noreferrer" } : {};
+                  return (
+                    <Card key={p.name} className="dl-proj" data-reveal {...link} style={{ padding: "18px 20px" }}>
+                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+                        <span style={{ fontWeight: 600, fontSize: 15 }}>{p.name}</span>
+                        {p.url && (
+                          <span className="dl-mono" style={{ color: "var(--accent)" }}>
+                            ↗
+                          </span>
+                        )}
                       </div>
-                    )}
-                    {p.period && (
-                      <div className="dl-proj-meta dl-mono" style={{ fontSize: 10, color: "var(--accent)", opacity: 0.8, marginTop: 6 }}>
-                        {p.period}
-                      </div>
-                    )}
-                  </a>
-                ))}
+                      {p.url && (
+                        <div className="dl-proj-meta dl-mono" style={{ fontSize: 11, color: "var(--muted)", marginTop: 6, wordBreak: "break-all" }}>
+                          {host(p.url)}
+                        </div>
+                      )}
+                      {p.period && (
+                        <div className="dl-proj-meta dl-mono" style={{ fontSize: 10, color: "var(--accent)", opacity: 0.8, marginTop: 6 }}>
+                          {p.period}
+                        </div>
+                      )}
+                    </Card>
+                  );
+                })}
               </div>
             </section>
           </div>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Space_Mono } from "next/font/google";
-import { getProfile } from "@/lib/content";
+import { getProfile, toResumeProfile } from "@/lib/content";
+import { shareMetadata } from "@/lib/share";
 import ResumeView from "./ResumeView";
 import "./resume.css";
 
@@ -19,10 +20,12 @@ const spaceMono = Space_Mono({
 
 export async function generateMetadata(): Promise<Metadata> {
   const profile = await getProfile();
+  const description = `Résumé of ${profile.fullName} — ${profile.title}.`;
   return {
     alternates: { canonical: "/resume" },
     title: "Résumé",
-    description: `Résumé of ${profile.fullName} — ${profile.title}.`,
+    description,
+    ...shareMetadata({ path: "/resume", title: `Résumé · ${profile.name}`, description }),
   };
 }
 
@@ -31,7 +34,7 @@ export default async function ResumePage() {
   return (
     <ResumeView
       fontClass={`${bricolage.variable} ${spaceMono.variable}`}
-      profile={profile}
+      profile={toResumeProfile(profile)}
     />
   );
 }

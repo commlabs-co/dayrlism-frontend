@@ -118,7 +118,6 @@ export default config({
           multiline: true,
           validation: { length: { max: 160 } },
         }),
-        birthDate: fields.text({ label: "Birth date (MM/DD/YYYY)" }),
         careerStartYear: fields.integer({ label: "Career start year" }),
         nationality: fields.text({ label: "Nationality" }),
         availability: fields.text({ label: "Availability" }),
@@ -227,7 +226,6 @@ export default config({
           fields.object({
             name: fields.text({ label: "Name" }),
             role: fields.text({ label: "Role" }),
-            contact: fields.text({ label: "Contact" }),
           }),
           { label: "References", itemLabel: (p) => p.fields.name.value || "Reference" }
         ),

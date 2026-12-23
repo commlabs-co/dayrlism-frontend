@@ -7,7 +7,7 @@
 import { createReader } from "@keystatic/core/reader";
 import keystaticConfig from "../../keystatic.config";
 import { profile as staticProfile } from "@/content/profile";
-import type { Profile } from "@/content/types";
+import type { LandingProfile, Profile, ResumeProfile } from "@/content/types";
 import { readingMinutes, extractHeadings } from "./markdoc-utils";
 
 export const reader = createReader(process.cwd(), keystaticConfig);
@@ -27,6 +27,49 @@ export async function getProfile(): Promise<Profile> {
   } catch {
     return staticProfile;
   }
+}
+
+/** The subset of the profile the landing page shows (see `LandingProfile`). */
+export function toLandingProfile(p: Profile): LandingProfile {
+  return {
+    name: p.name,
+    fullName: p.fullName,
+    careerStartYear: p.careerStartYear,
+    experience: p.experience,
+    education: p.education,
+    certificates: p.certificates,
+    languages: p.languages,
+    contact: { email: p.contact.email, phone: p.contact.phone, linkedin: p.contact.linkedin },
+    projectCount: p.projects.length,
+  };
+}
+
+/** The subset of the profile the résumé page shows (see `ResumeProfile`). */
+export function toResumeProfile(p: Profile): ResumeProfile {
+  return {
+    name: p.name,
+    fullName: p.fullName,
+    headline: p.headline,
+    focus: p.focus,
+    summary: p.summary,
+    careerStartYear: p.careerStartYear,
+    techSkills: p.techSkills,
+    skills: p.skills,
+    experience: p.experience,
+    volunteer: p.volunteer,
+    education: p.education,
+    certificates: p.certificates,
+    languages: p.languages,
+    interests: p.interests,
+    projects: p.projects,
+    references: p.references.map(({ name, role }) => ({ name, role })),
+    contact: {
+      email: p.contact.email,
+      phone: p.contact.phone,
+      linkedin: p.contact.linkedin,
+      website: p.contact.website,
+    },
+  };
 }
 
 const isProd = process.env.NODE_ENV === "production";
@@ -167,6 +210,12 @@ export async function getPost(slug: string) {
     readingTime: readingMinutes(node),
     headings: extractHeadings(node),
   };
+}
+
+/** A post's date as an ISO 8601 timestamp for schema.org. Google flags video
+ *  dates without a time zone; posts are dated in Malaysian time (UTC+8). */
+export function isoDateTime(date: string | null): string | undefined {
+  return date ? `${date}T00:00:00+08:00` : undefined;
 }
 
 export function formatDate(iso: string | null): string {

@@ -1,13 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getAllPosts, getAllTags, formatDate } from "@/lib/content";
+import { shareMetadata } from "@/lib/share";
+
+const title = "Blog";
+const description = "Writing and notes on engineering, design, and building things.";
 
 export const metadata: Metadata = {
   // Tag-filtered views (/blog?tag=…) are the same collection re-sorted, so
   // they point back here rather than competing as near-duplicates.
   alternates: { canonical: "/blog" },
-  title: "Blog",
-  description: "Writing and notes on engineering, design, and building things.",
+  title,
+  description,
+  ...shareMetadata({ path: "/blog", title: `${title} · Dayrl Lee`, description }),
 };
 
 export default async function BlogIndex({
@@ -64,11 +69,11 @@ export default async function BlogIndex({
         </p>
       ) : (
         <div className="dl-post-grid">
-          {visible.map((post) => (
+          {visible.map((post, i) => (
             <Link key={post.slug} href={`/blog/${post.slug}`} className="dl-post-card">
               {post.coverImage ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
-                <img className="dl-post-cover" src={post.coverImage} alt="" />
+                <img className="dl-post-cover" src={post.coverImage} alt="" loading={i < 3 ? "eager" : "lazy"} decoding="async" />
               ) : (
                 <div className="dl-post-cover" />
               )}

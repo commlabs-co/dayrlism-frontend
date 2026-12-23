@@ -71,6 +71,10 @@ Open **http://localhost:3000/keystatic** to edit content locally (zero setup —
 - **Blog posts** live as portable Markdoc files in `src/content/posts/*.mdoc`.
 - **Profile / résumé data** (bio, contact, experience, education, skills, etc.) lives in the `profile` singleton at `src/content/profile-data.yaml`. `getProfile()` layers it over the typed defaults in `profile.ts`, so the site still renders if the singleton is missing a field.
 
+This repository and the site are both public: keep other people's contact details and private personal data out of the profile. Pages pass client components only the fields they render (`toLandingProfile` / `toResumeProfile` in `src/lib/content.ts`), because every prop ends up in the page source.
+
+Export cover images as JPEG, about 1200 px wide and under 200 KB; the blog index loads one per post.
+
 Edit everything through the Keystatic UI at `/keystatic`; each save is a commit, and Vercel redeploys automatically.
 
 ## Environment variables

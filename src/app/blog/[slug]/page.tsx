@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getPost, getPostSlugs, getRelatedPosts, getAdjacentPosts, formatDate, isoDuration } from "@/lib/content";
+import { getPost, getPostSlugs, getRelatedPosts, getAdjacentPosts, formatDate, isoDateTime, isoDuration } from "@/lib/content";
 import { MarkdocContent } from "../MarkdocContent";
 import { ReadingProgress } from "../ReadingProgress";
 import { TableOfContents } from "../TableOfContents";
@@ -29,6 +29,8 @@ export async function generateMetadata({
     title: post.title,
     description: post.summary,
     openGraph: {
+      url: `/blog/${slug}`,
+      siteName: "Dayrlism",
       title: post.title,
       description: post.summary,
       type: "article",
@@ -64,8 +66,8 @@ export default async function PostPage({
     description: post.summary,
     url,
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
-    datePublished: post.publishedAt ?? undefined,
-    dateModified: post.publishedAt ?? undefined,
+    datePublished: isoDateTime(post.publishedAt),
+    dateModified: isoDateTime(post.publishedAt),
     keywords: post.tags.join(", "),
     wordCount: post.readingTime * 200,
     inLanguage: "en",
@@ -80,7 +82,7 @@ export default async function PostPage({
             description: post.summary,
             contentUrl: absolute(video.src),
             embedUrl: url,
-            uploadDate: post.publishedAt ?? undefined,
+            uploadDate: isoDateTime(post.publishedAt),
             ...(video.poster ? { thumbnailUrl: absolute(video.poster) } : {}),
             ...(video.duration ? { duration: isoDuration(video.duration) } : {}),
           },
