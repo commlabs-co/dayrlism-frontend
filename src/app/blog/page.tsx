@@ -4,7 +4,8 @@ import { getAllPosts, getAllTags, formatDate } from "@/lib/content";
 import { shareMetadata } from "@/lib/share";
 
 const title = "Blog";
-const description = "Writing and notes on engineering, design, and building things.";
+const description =
+  "Writing and notes on engineering, design, and building things: AI, cloud and carbon credits, by Dayrl Lee, founder at Corplabs and HiTerra.";
 
 export const metadata: Metadata = {
   // Tag-filtered views (/blog?tag=…) are the same collection re-sorted, so

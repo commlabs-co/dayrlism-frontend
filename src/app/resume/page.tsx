@@ -20,7 +20,7 @@ const spaceMono = Space_Mono({
 
 export async function generateMetadata(): Promise<Metadata> {
   const profile = await getProfile();
-  const description = `Résumé of ${profile.fullName} — ${profile.title}.`;
+  const description = `Résumé of ${profile.fullName}, ${profile.title}. Web and mobile products with NestJS and React. ${profile.focus}.`;
   return {
     alternates: { canonical: "/resume" },
     title: "Résumé",
