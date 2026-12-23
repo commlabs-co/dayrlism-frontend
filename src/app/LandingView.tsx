@@ -5,6 +5,7 @@ import type { CSSProperties, FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { LandingProfile } from "@/content/types";
+import { trackContactSubmit } from "@/lib/analytics";
 import { getExperience } from "@/lib/tools";
 import menPhoto from "../../public/assets/img/hero/men.png";
 
@@ -210,6 +211,8 @@ export default function LandingView({
         body: JSON.stringify({ name, email, message, trap }),
       });
       if (!r.ok) throw new Error(`contact route returned ${r.status}`);
+      // The server answers a filled trap as a success too, without saving it.
+      if (!trap.trim()) trackContactSubmit();
       setSenderName(first);
       setStatus("sent");
       form.reset();
