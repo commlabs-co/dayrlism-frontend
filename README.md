@@ -123,6 +123,17 @@ rights reserved.
 > and are public by design. Real secrets live in Vercel env vars and
 > `.env.local` (gitignored), and CI runs a gitleaks scan on every push.
 
+## Analytics
+
+Google Analytics 4 reports from `dayrlism.info` only: previews, local runs and
+`/keystatic` never load it (`src/app/Analytics.tsx`). `contact_submit` fires when
+an enquiry reaches Notion and carries nothing about the sender; mark it as a key
+event in GA4.
+
+To keep your own visits out, open `https://dayrlism.info/?count=off` once in each
+browser you use; `?count=on` undoes it. Visits from vercel.com links are left out
+anyway (`src/lib/own-visits.ts`).
+
 ## Contact form → Notion
 
 The landing contact form posts to `/api/contact`, which writes one row per

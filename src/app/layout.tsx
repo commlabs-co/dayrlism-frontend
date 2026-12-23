@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Inter, Sora } from "next/font/google";
-import { GoogleAnalytics } from "@next/third-parties/google";
 import { getProfile } from "@/lib/content";
+import { Analytics } from "./Analytics";
+import { OwnVisitNotice } from "./OwnVisitNotice";
 import "./globals.css";
 
 const inter = Inter({
@@ -78,7 +79,8 @@ export default function RootLayout({
       </head>
       <body className="font-sans">
         {children}
-        {gaId ? <GoogleAnalytics gaId={gaId} /> : null}
+        <OwnVisitNotice />
+        {gaId ? <Analytics gaId={gaId} /> : null}
       </body>
     </html>
   );
