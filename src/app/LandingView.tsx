@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import type { Profile } from "@/content/types";
+import type { LandingProfile } from "@/content/types";
 import { getExperience } from "@/lib/tools";
 import menPhoto from "../../public/assets/img/hero/men.png";
 
@@ -80,7 +80,7 @@ export default function LandingView({
   profile,
 }: {
   fontClass: string;
-  profile: Profile;
+  profile: LandingProfile;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -194,6 +194,8 @@ export default function LandingView({
     const name = ((data.get("name") as string) || "").trim();
     const email = ((data.get("email") as string) || "").trim();
     const message = ((data.get("message") as string) || "").trim();
+    // Hidden from people; form-filling bots complete it. Checked on the server.
+    const trap = (data.get("contact_ref") as string) || "";
     if (!name) return;
     const first = name.split(/\s+/)[0];
 
@@ -205,7 +207,7 @@ export default function LandingView({
       const r = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, message }),
+        body: JSON.stringify({ name, email, message, trap }),
       });
       if (!r.ok) throw new Error(`contact route returned ${r.status}`);
       setSenderName(first);
@@ -224,7 +226,7 @@ export default function LandingView({
 
   const stats = [
     { value: getExperience(profile.careerStartYear), label: "YEARS SHIPPING" },
-    { value: profile.projects.length, label: "PRODUCTS BUILT" },
+    { value: profile.projectCount, label: "PRODUCTS BUILT" },
     { value: profile.experience.length, label: "COMPANIES" },
   ];
 
@@ -847,6 +849,10 @@ export default function LandingView({
                       WHAT ARE WE BUILDING?
                     </label>
                     <textarea className="dl-input" name="message" rows={3} placeholder="A few words about the project…" required style={{ ...inputStyle, resize: "vertical" }} />
+                  </div>
+                  <div aria-hidden="true" style={{ position: "absolute", left: -9999, width: 1, height: 1, overflow: "hidden" }}>
+                    <label htmlFor="contact_ref">Leave this field empty</label>
+                    <input id="contact_ref" name="contact_ref" type="text" tabIndex={-1} autoComplete="off" />
                   </div>
                   <button
                     type="submit"

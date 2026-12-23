@@ -50,10 +50,11 @@ export interface ProjectItem {
   period?: string;
 }
 
+/** Referees are listed by name and role only. This repository and the pages
+ *  built from it are public, so their contact details must not be added here. */
 export interface ReferenceItem {
   name: string;
   role: string;
-  contact?: string;
 }
 
 export interface SocialLink {
@@ -83,8 +84,6 @@ export interface Profile {
   focus: string;
   summary: string;
   metaDescription: string;
-  /** MM/DD/YYYY, used to derive age. */
-  birthDate: string;
   /** First professional year, used to derive years of experience. */
   careerStartYear: number;
   nationality: string;
@@ -106,3 +105,42 @@ export interface Profile {
   crypto: CryptoAddress[];
   stats: StatItem[];
 }
+
+/** Fields the landing page renders. Client components receive their props in the
+ *  page source, so each view is handed only what it displays. */
+export type LandingProfile = Pick<
+  Profile,
+  | "name"
+  | "fullName"
+  | "careerStartYear"
+  | "experience"
+  | "education"
+  | "certificates"
+  | "languages"
+> & {
+  contact: Pick<ContactInfo, "email" | "phone" | "linkedin">;
+  projectCount: number;
+};
+
+/** Fields the résumé page renders. */
+export type ResumeProfile = Pick<
+  Profile,
+  | "name"
+  | "fullName"
+  | "headline"
+  | "focus"
+  | "summary"
+  | "careerStartYear"
+  | "techSkills"
+  | "skills"
+  | "experience"
+  | "volunteer"
+  | "education"
+  | "certificates"
+  | "languages"
+  | "interests"
+  | "projects"
+  | "references"
+> & {
+  contact: Pick<ContactInfo, "email" | "phone" | "linkedin" | "website">;
+};

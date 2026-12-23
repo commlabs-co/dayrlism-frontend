@@ -1,6 +1,6 @@
 import { Bricolage_Grotesque, Space_Mono } from "next/font/google";
 import LandingView from "./LandingView";
-import { getProfile } from "@/lib/content";
+import { getProfile, toLandingProfile } from "@/lib/content";
 import { JsonLd } from "./JsonLd";
 import "./home.css";
 
@@ -61,7 +61,7 @@ export default async function Home() {
       <JsonLd data={jsonLd} />
       <LandingView
         fontClass={`${bricolage.variable} ${spaceMono.variable}`}
-        profile={profile}
+        profile={toLandingProfile(profile)}
       />
     </>
   );

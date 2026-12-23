@@ -14,7 +14,6 @@ export const profile: Profile = {
     "Fullstack developer specializing in high-quality, user-friendly web and mobile applications — from Node.js/NestJS backends to React/React Native frontends — with strong DevOps and cloud experience, and a continual push into AI, blockchain, and big data.",
   metaDescription:
     "Fullstack developer: web and mobile products with NestJS, React and cloud. Founder at Corplabs and HiTerra, working on carbon MRV.",
-  birthDate: "01/13/1994",
   careerStartYear: 2014,
   nationality: "Malaysian",
   availability: "Available",
@@ -253,21 +252,17 @@ export const profile: Profile = {
 
   projects: [
     { name: "Portfolio", url: "https://dayrlism.info", period: "01/2014 – Present" },
-    { name: "Ashwatta Nepal", url: "https://nepal.im90s.org", period: "08/2019 – Present" },
+    { name: "Ashwatta Nepal", period: "08/2019 – Present" },
     { name: "The Auction Guys", url: "https://www.theauctionguys.com.my", period: "04/2019 – Present" },
-    { name: "BabySteps", url: "https://pungandco.im90s.org", period: "12/2019 – Present" },
+    { name: "BabySteps", period: "12/2019 – Present" },
     { name: "Asia Gemological Laboratory", url: "https://www.asiagemlab.com", period: "05/2019 – Present" },
     { name: "im90s", url: "https://im90s.org", period: "11/2018 – Present" },
   ],
 
   references: [
-    { name: "Rex Choo", role: "Senior Backend Developer", contact: "+60122377765" },
-    { name: "James Wong", role: "Senior Frontend Developer", contact: "+60129719418" },
-    {
-      name: "Alex John Suarez",
-      role: "Technical Lead",
-      contact: "+65905108916 · alexjohnsuarez@gmail.com",
-    },
+    { name: "Rex Choo", role: "Senior Backend Developer" },
+    { name: "James Wong", role: "Senior Frontend Developer" },
+    { name: "Alex John Suarez", role: "Technical Lead" },
   ],
 
   social: [
