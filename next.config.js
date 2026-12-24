@@ -34,6 +34,15 @@ const nextConfig = {
             },
           ]
         : []),
+      // www serves the same deployment, so Google crawls every page twice.
+      // Send it to the canonical host. /api and /keystatic stay put: they are
+      // not indexed, and the CMS sign-in may be registered on either host.
+      {
+        source: "/:path((?!api/|keystatic).*)",
+        has: [{ type: "host", value: "www.dayrlism.info" }],
+        destination: "https://dayrlism.info/:path",
+        permanent: true,
+      },
       // Preserve existing résumé links once resume.dayrlism.info points here.
       {
         source: "/:path*",
