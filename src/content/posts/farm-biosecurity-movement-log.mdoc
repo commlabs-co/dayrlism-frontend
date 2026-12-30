@@ -1,0 +1,78 @@
+---
+title: "Farm Biosecurity Is a Graph Problem, Not a Fence"
+publishedAt: 2026-12-30
+summary: >-
+  Farm biosecurity is taught as fences and footbaths. Read as an engineer, it's
+  a graph of movements — and the log of who crossed the gate is what's missing.
+tags:
+  - agritech
+  - dayrlism
+  - engineering
+coverImage: /images/blog/farm-biosecurity-movement-log/coverImage.jpg
+video:
+  src: /videos/blog/farm-biosecurity-movement-log/video.mp4
+  poster: /videos/blog/farm-biosecurity-movement-log/poster.jpg
+  duration: 30
+draft: false
+---
+Malaysia produced 93.4% of its own pork in 2021. Two years later, it was 69.6%. No policy did that — a virus did, and it travels on trucks, boots, and feed.
+
+Those figures come from a [written reply in Parliament in August 2025](https://codeblue.galencentre.org/2025/08/asf-outbreaks-slashed-malaysias-pork-self-sufficiency-to-under-70-minister/), which put the fall down to African swine fever. FAO's regional update dates the [first confirmed outbreaks to February 2021 in Sabah](https://www.fao.org/animal-health/situation-updates/asf-in-asia-pacific/en), with the peninsula following in December that year. By August 2025, the agriculture minister was calling the disease [endemic](https://codeblue.galencentre.org/2025/08/african-swine-fever-now-endemic-in-malaysia-minister/). The government now wants to be back at [90% by 2030](https://www.nst.com.my/amp/news/nation/2026/03/1395618/government-targets-90-cent-pork-self-sufficiency-2030).
+
+Every plan to get there uses the same word: biosecurity. I think most of us picture it wrong.
+
+## What farm biosecurity actually is
+
+**It's three things, in order.** FAO's guide to [biosecurity in the pig sector](https://www.fao.org/4/i1435e/i1435e00.htm) names them: segregation, cleaning, and disinfection. Segregation means keeping infected animals and contaminated material away from a clean site. Cleaning removes the dirt that carries most of the pathogen. Disinfection deals with what is left.
+
+**Segregation does most of the work.** The same guide says that, applied properly, segregation [prevents most contamination and infection](https://www.thepigsite.com/articles/good-practices-for-biosecurity-in-the-pig-sector). The footbath at the gate is the last step, not the first.
+
+**The pathogen is patient.** The World Organisation for Animal Health says African swine fever [can kill up to 100% of infected pigs](https://woah.org/en/disease/african-swine-fever/), and one of its regional pages lists how the virus travels: contaminated feed, and objects such as [shoes, clothes, vehicles, knives, and equipment](https://rr-africa.woah.org/en/projects/gf-tads-for-africa/african-swine-fever/). There are vaccines in a few countries now, but WOAH is clear that [vaccination alone isn't a viable control method](https://www.woah.org/en/article/african-swine-fever-woah-vaccine-standard-adopted).
+
+It isn't only pigs. Fusarium wilt TR4, the banana disease, has [no cure, and its spores can sit dormant in soil for decades](https://www.fao.org/tr4gn/tr4-basics/en/). FAO lists the same carriers — planting material, and soil on shoes, tools, and vehicles.
+
+## The insight: a farm is a node, and the disease travels on edges
+
+Here's the part the first page of results doesn't give you. Read that list of carriers again as an engineer. Not one item is a place. Every item is a **movement**.
+
+**A farm is a node.** A truck arriving is an edge. So is a batch of piglets, a vet's visit, a worker who keeps a few pigs at home, a tray of seedlings, a borrowed sprayer. The pathogen doesn't cross fences. It crosses edges.
+
+**Seen that way, the three elements are graph operations.** Segregation removes edges: fewer suppliers, no shared equipment, quarantine for anything new. Cleaning and disinfection sanitise the edges you can't remove — the feed still has to arrive.
+
+**And there's a fourth element nobody lists: recording the edges.** This is my framing, not FAO's. But it follows from what happens when a farm tests positive. WOAH's disease card describes the response as an investigation that [traces possible sources upstream and possible spread downstream](https://www.woah.org/app/uploads/2021/03/oie-african-swine-fever-technical-disease-card.pdf). That is a graph traversal. It can only walk the edges somebody wrote down.
+
+**So the log sets the size of the problem.** Where the edges are known, the question is "which farms did that truck visit?" Where they aren't, the only safe answer is a radius on a map. I can't put a number on the difference, and I haven't found a study that does for Malaysia. The logic is simple, though: what you can't rule out, you have to treat as exposed.
+
+## What that means if you build farm software
+
+At HiTerra we build [software for farm records and agricultural carbon projects](https://hiterra.co). I've written about [MRV as an engineering problem](/blog/mrv-explained-for-engineers); biosecurity turns out to be the same shape with a different payload. Five things follow.
+
+**Model movements, not visits.** A movement has a source, a destination, a time, and a thing that moved — animals, feed, people, planting material, equipment. "Visitor: yes" can't be traversed. An edge can.
+
+**Capture where the last stop was.** AHDB, the UK farm levy board, tells pig farms to have visitors record [when they were last in contact with pigs](https://ahdb.org.uk/knowledge-library/biosecurity-people-on-pig-farms) before they come in. That one field is what joins your farm's log to the next one.
+
+**Log at the gate, offline.** The gate is where the edge happens, and it's the place with the worst signal. Everything I said about [offline-first sync](/blog/offline-first-sync-conflict-resolution) applies here.
+
+**Record the routine days.** A log that only has entries when something went wrong can't prove a quiet week was quiet. It's the same rule as [recording the wet days](/blog/rice-methane-credits-awd-evidence) in a rice project.
+
+**Never backfill silently.** A missed entry marked as missed costs you one edge. A guessed entry puts the whole log in doubt at exactly the moment someone needs to trust it.
+
+## Where this breaks
+
+Four honest limits.
+
+**Some edges don't sign in.** WOAH describes African swine fever as a disease of [domestic and wild pigs](https://woah.org/en/disease/african-swine-fever/). A wild boar doesn't use the gate, and neither does drainage water. A log covers the movements people make.
+
+**A log prevents nothing.** It shortens the investigation after the fact. Segregation and cleaning are still what keep the pathogen out, and no software replaces a second pair of boots.
+
+**The record can feel like a liability.** A farmer who fears blame has a reason to write less. That's a problem of incentives and trust, and code doesn't solve it. I don't know how Malaysian authorities use farm records in an investigation, so I won't guess.
+
+**It costs the smallest farms most.** A gate, a changing room, and someone to keep the log are overheads. The number of registered pig farms here [fell 22% between 2024 and 2025](https://codeblue.galencentre.org/2026/06/pig-farm-numbers-fall-22-kpkm-says-pork-supply-still-sufficient/). I can't tell you how much of that was disease and how much was cost.
+
+And one about scope: I'm an engineer, not a vet. I've read the public guidance linked above, not the national protocols. If you run a farm, your veterinary officer's rules come first.
+
+## The takeaway
+
+Biosecurity isn't a fence. It's a graph you keep small, keep clean, and keep written down. The first two stop the disease getting in. The third decides how much you lose when it does.
+
+One specific next step: for one week, write down every movement through one gate — who, what, from where, to where next. Then pick any entry and ask whether you could name the farm before it and the farm after it. Every one you can't is an edge you don't have.
